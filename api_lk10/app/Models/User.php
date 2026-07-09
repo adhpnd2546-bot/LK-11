@@ -48,4 +48,13 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public static function determineRoleFromEmail(string $email): string
+    {
+        return match ($email) {
+            'admin@gmail.com' => 'admin',
+            'staff@gmail.com' => 'staff',
+            default => 'customer',
+        };
+    }
 }

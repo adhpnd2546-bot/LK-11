@@ -54,16 +54,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [WorkOSAuthController::class, 'logout'])->name('logout');
 });
 
-// Simple JSON API Endpoint (Bypassed auth middleware for easier Postman testing)
+// Simple JSON API Endpoint (requires authenticated user)
 Route::get('/api/user', function () {
-    // Fallback to the first user in the database if not logged in (makes Postman testing very easy)
-    $user = Auth::user() ?: \App\Models\User::first();
+    $user = Auth::user();
 
     if (!$user) {
         return response()->json([
             'status' => 'error',
-            'message' => 'No users found in database. Please log in or register a user first.'
-        ], 404);
+            'message' => 'Unauthenticated. Please log in first.'
+        ], 401);
     }
 
     return response()->json([

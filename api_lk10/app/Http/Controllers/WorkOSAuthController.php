@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BypassLoginRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
@@ -14,9 +15,9 @@ class WorkOSAuthController extends Controller
      */
     public function login()
     {
-        $apiKey = env('WORKOS_API_KEY');
-        $clientId = env('WORKOS_CLIENT_ID');
-        $redirectUri = env('WORKOS_REDIRECT_URL');
+        $apiKey = config('services.workos.api_key');
+        $clientId = config('services.workos.client_id');
+        $redirectUri = config('services.workos.redirect_uri');
 
         // Check if placeholders or empty keys are configured
         if (!$apiKey || !$clientId || $apiKey === 'sk_test_placeholder' || $clientId === 'client_placeholder') {
@@ -45,9 +46,9 @@ class WorkOSAuthController extends Controller
             'code' => 'required|string',
         ]);
 
-        $code = $request->query('code');
-        $apiKey = env('WORKOS_API_KEY');
-        $clientId = env('WORKOS_CLIENT_ID');
+        $code = $request->input('code');
+        $apiKey = config('services.workos.api_key');
+        $clientId = config('services.workos.client_id');
 
         try {
             $workos = new WorkOS($apiKey, $clientId);
@@ -57,13 +58,7 @@ class WorkOSAuthController extends Controller
             $workosUser = $response->user;
 
             // 2. Find or create the user locally
-            // Assign roles based on email domain/matches to test authorization
-            $role = 'customer';
-            if ($workosUser->email === 'admin@gmail.com') {
-                $role = 'admin';
-            } elseif ($workosUser->email === 'staff@gmail.com') {
-                $role = 'staff';
-            }
+            $role = User::determineRoleFromEmail($workosUser->email);
 
             $user = User::firstOrCreate(
                 ['email' => $workosUser->email],
@@ -92,13 +87,8 @@ class WorkOSAuthController extends Controller
     /**
      * Developer bypass to test login roles locally without WorkOS keys.
      */
-    public function bypassLogin(Request $request)
+    public function bypassLogin(BypassLoginRequest $request)
     {
-        // Validate input role
-        $request->validate([
-            'role' => 'required|in:admin,staff,customer',
-        ]);
-
         $role = $request->input('role');
         $email = $role . '@gmail.com';
         $name = ucfirst($role) . ' User (Developer Bypass)';

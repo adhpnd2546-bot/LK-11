@@ -44,14 +44,6 @@ class GoogleAuthController extends Controller
             return redirect('/login')->with('error', 'Google Authentication failed: ' . ($e->getMessage() ?: get_class($e)));
         }
 
-        // Assign roles based on email domain/matches to test authorization
-        $role = 'customer';
-        if ($googleUser->getEmail() === 'admin@gmail.com') {
-            $role = 'admin';
-        } elseif ($googleUser->getEmail() === 'staff@gmail.com') {
-            $role = 'staff';
-        }
-
         // Find or create local user
         $user = User::where('google_id', $googleUser->getId())->first();
 
@@ -66,6 +58,7 @@ class GoogleAuthController extends Controller
                 ]);
             } else {
                 // Create a new user with Google details
+                $role = User::determineRoleFromEmail($googleUser->getEmail());
                 $user = User::create([
                     'name' => $googleUser->getName() ?: 'Google User',
                     'email' => $googleUser->getEmail(),

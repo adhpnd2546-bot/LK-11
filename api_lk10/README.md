@@ -64,3 +64,22 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+---
+
+## LK-11 — Bug Fix & Refactoring Log
+
+Project ini telah melalui proses bug fixing dan refactoring untuk Laporan LK-11.
+Dokumentasi lengkap (AI Usage Log, Bug Fix Log, Refactoring Log) tersedia di:
+
+📄 [`LK-11.md`](../LK-11.md)
+
+### Ringkasan Perubahan
+
+| # | Kategori | Deskripsi |
+|---|----------|-----------|
+| 1 | Bug Fix | `env()` → `config()` di WorkOSAuthController |
+| 2 | Bug Fix | Hapus insecure `User::first()` fallback di `/api/user` |
+| 3 | Bug Fix | Tambah entry `workos` di `config/services.php` |
+| 4 | Refactor | Ekstraksi logika role assignment ke `User::determineRoleFromEmail()` (DRY) |
+| 5 | Refactor | Ekstraksi validasi bypassLogin ke `BypassLoginRequest` (Form Request) |
